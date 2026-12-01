@@ -1,0 +1,1364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NutriSmart AI — Eat smarter. Waste less. Spend wisely.</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ===== RESET & BASE ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --green: #15803D;
+      --green-dark: #0f5c2c;
+      --green-light: #DCFCE7;
+      --green-mid: #86efac;
+      --bg: #F8FAFC;
+      --text: #17251C;
+      --text-muted: #4B6358;
+      --border: #D1FAE5;
+      --white: #ffffff;
+      --amber: #d97706;
+      --red: #dc2626;
+      --card-shadow: 0 1px 4px rgba(21,128,61,0.08), 0 4px 16px rgba(21,128,61,0.06);
+      --radius: 12px;
+    }
+    html { font-size: 15px; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    /* ===== HEADER ===== */
+    header {
+      background: var(--white);
+      border-bottom: 2px solid var(--green-light);
+      position: sticky; top: 0; z-index: 100;
+      box-shadow: 0 2px 8px rgba(21,128,61,0.08);
+    }
+    .header-inner {
+      max-width: 1100px; margin: 0 auto;
+      display: flex; align-items: center; gap: 14px;
+      padding: 0 20px; height: 62px;
+    }
+    .logo-wrap { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+    .logo-icon { width: 36px; height: 36px; flex-shrink: 0; }
+    .logo-text { display: flex; flex-direction: column; line-height: 1.2; }
+    .logo-name { font-size: 1.1rem; font-weight: 700; color: var(--green); letter-spacing: -0.3px; }
+    .logo-slogan { font-size: 0.7rem; color: var(--text-muted); font-weight: 400; letter-spacing: 0.2px; }
+    nav { margin-left: auto; display: flex; gap: 4px; }
+    .nav-btn {
+      background: none; border: none; cursor: pointer;
+      padding: 8px 14px; border-radius: 8px;
+      font-size: 0.85rem; font-weight: 500; color: var(--text-muted);
+      transition: background .15s, color .15s;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .nav-btn:hover { background: var(--green-light); color: var(--green); }
+    .nav-btn.active { background: var(--green); color: var(--white); }
+    .nav-icon { font-size: 1rem; }
+
+    /* ===== MAIN LAYOUT ===== */
+    main { max-width: 1100px; margin: 0 auto; padding: 28px 20px 60px; }
+    .section { display: none; }
+    .section.active { display: block; }
+
+    /* ===== CARDS ===== */
+    .card {
+      background: var(--white);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--card-shadow);
+      padding: 22px 24px;
+      margin-bottom: 20px;
+    }
+    .card-title {
+      font-size: 1rem; font-weight: 600; color: var(--green);
+      margin-bottom: 16px; display: flex; align-items: center; gap: 8px;
+    }
+    .card-title .icon { font-size: 1.1rem; }
+
+    /* ===== STAT CARDS ===== */
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;
+      margin-bottom: 20px;
+    }
+    .stat-card {
+      background: var(--white); border-radius: var(--radius);
+      border: 1px solid var(--border); padding: 18px 20px;
+      box-shadow: var(--card-shadow);
+    }
+    .stat-label { font-size: 0.75rem; font-weight: 500; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .stat-value { font-size: 2rem; font-weight: 700; color: var(--text); line-height: 1.2; margin-top: 4px; }
+    .stat-unit { font-size: 0.85rem; font-weight: 400; color: var(--text-muted); }
+    .stat-card.green .stat-value { color: var(--green); }
+    .stat-card.amber .stat-value { color: var(--amber); }
+    .stat-card.red .stat-value { color: var(--red); }
+
+    /* ===== PROGRESS BAR ===== */
+    .progress-wrap { margin: 6px 0 4px; }
+    .progress-bar-track {
+      background: var(--green-light); border-radius: 999px; height: 14px; overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%; border-radius: 999px;
+      background: var(--green);
+      transition: width .4s ease, background .3s;
+      min-width: 0; max-width: 100%;
+    }
+    .progress-label { font-size: 0.78rem; color: var(--text-muted); margin-top: 5px; }
+
+    /* ===== MACROS ROW ===== */
+    .macro-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+    .macro-pill {
+      background: var(--green-light); border-radius: 999px;
+      padding: 4px 14px; font-size: 0.8rem; font-weight: 500; color: var(--green-dark);
+    }
+
+    /* ===== FORMS ===== */
+    .form-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; }
+    .form-group { display: flex; flex-direction: column; gap: 5px; flex: 1; min-width: 150px; }
+    .form-group label { font-size: 0.8rem; font-weight: 500; color: var(--text-muted); }
+    .form-group select, .form-group input {
+      padding: 9px 12px; border: 1.5px solid var(--border);
+      border-radius: 8px; font-size: 0.9rem; font-family: inherit;
+      background: var(--white); color: var(--text);
+      transition: border-color .15s;
+    }
+    .form-group select:focus, .form-group input:focus {
+      outline: none; border-color: var(--green);
+    }
+
+    /* ===== BUTTONS ===== */
+    .btn {
+      padding: 9px 20px; border-radius: 8px; font-size: 0.88rem;
+      font-weight: 600; cursor: pointer; border: none;
+      transition: background .15s, transform .1s;
+      display: inline-flex; align-items: center; gap: 7px;
+      white-space: nowrap;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--green); color: var(--white); }
+    .btn-primary:hover { background: var(--green-dark); }
+    .btn-secondary {
+      background: var(--green-light); color: var(--green);
+      border: 1.5px solid var(--green-mid);
+    }
+    .btn-secondary:hover { background: var(--green-mid); }
+    .btn-danger { background: #fee2e2; color: var(--red); border: 1.5px solid #fca5a5; }
+    .btn-danger:hover { background: #fca5a5; }
+    .btn-sm { padding: 5px 12px; font-size: 0.8rem; }
+
+    /* ===== TABLE ===== */
+    .table-wrap { overflow-x: auto; margin-top: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    thead tr { background: var(--green-light); }
+    th { padding: 10px 12px; text-align: left; font-weight: 600; color: var(--green-dark); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.4px; }
+    td { padding: 9px 12px; border-bottom: 1px solid var(--green-light); color: var(--text); }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover td { background: #f0fdf4; }
+    .empty-row td { text-align: center; color: var(--text-muted); padding: 24px; font-style: italic; }
+
+    /* ===== INLINE CALORIE PREVIEW ===== */
+    #kcal-preview {
+      background: var(--green-light); border-radius: 8px; padding: 10px 16px;
+      font-size: 0.9rem; font-weight: 600; color: var(--green-dark);
+      margin-top: 10px; display: none;
+    }
+
+    /* ===== MY FRIDGE ===== */
+    .fridge-header { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+    .fridge-badge {
+      background: var(--green); color: var(--white);
+      border-radius: 999px; padding: 2px 10px; font-size: 0.8rem; font-weight: 600;
+    }
+    .fridge-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px;
+    }
+    .fridge-item {
+      display: flex; align-items: center; gap: 10px;
+      border: 1.5px solid var(--border); border-radius: 8px; padding: 9px 12px;
+      cursor: pointer; transition: border-color .15s, background .15s;
+      background: var(--white); user-select: none;
+    }
+    .fridge-item:hover { border-color: var(--green-mid); background: #f0fdf4; }
+    .fridge-item.checked { border-color: var(--green); background: var(--green-light); }
+    .fridge-item input[type=checkbox] { accent-color: var(--green); width: 16px; height: 16px; flex-shrink: 0; cursor: pointer; }
+    .fridge-item-name { font-size: 0.88rem; font-weight: 500; }
+
+    /* ===== MEAL PLANNER ===== */
+    .planner-controls {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px;
+      margin-bottom: 20px;
+    }
+    .recipe-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 18px;
+    }
+    .recipe-card {
+      background: var(--white); border-radius: var(--radius);
+      border: 1px solid var(--border); box-shadow: var(--card-shadow);
+      overflow: hidden; transition: transform .15s, box-shadow .15s;
+    }
+    .recipe-card:hover { transform: translateY(-2px); box-shadow: 0 4px 20px rgba(21,128,61,0.12); }
+    .recipe-header {
+      background: linear-gradient(135deg, var(--green) 0%, #16a34a 100%);
+      padding: 16px 18px;
+    }
+    .recipe-name { font-size: 1rem; font-weight: 700; color: var(--white); }
+    .recipe-tags { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+    .recipe-tag {
+      background: rgba(255,255,255,0.2); color: var(--white);
+      border-radius: 999px; padding: 2px 10px; font-size: 0.72rem; font-weight: 500;
+    }
+    .recipe-body { padding: 16px 18px; }
+    .recipe-meta { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 12px; }
+    .recipe-meta-item { font-size: 0.8rem; color: var(--text-muted); display: flex; align-items: center; gap: 4px; }
+    .recipe-meta-item strong { color: var(--text); font-weight: 600; }
+    .recipe-section-title { font-size: 0.78rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: var(--green); margin: 10px 0 6px; }
+    .ingredient-list { list-style: none; display: flex; flex-direction: column; gap: 3px; }
+    .ingredient-list li { font-size: 0.83rem; display: flex; align-items: center; gap: 6px; }
+    .ing-have { color: var(--green); }
+    .ing-need { color: var(--amber); }
+    .steps-list { list-style: decimal; padding-left: 18px; display: flex; flex-direction: column; gap: 5px; }
+    .steps-list li { font-size: 0.83rem; color: var(--text); }
+    .cost-estimate {
+      background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px;
+      padding: 7px 12px; font-size: 0.8rem; color: #92400e; margin-top: 10px;
+    }
+    .match-bar-wrap { margin-top: 10px; }
+    .match-label { font-size: 0.75rem; color: var(--text-muted); margin-bottom: 3px; }
+    .no-results {
+      text-align: center; padding: 48px 20px; color: var(--text-muted);
+      font-size: 0.95rem; grid-column: 1/-1;
+    }
+
+    /* ===== AI NOTICE ===== */
+    .ai-notice {
+      background: #eff6ff; border: 1px solid #bfdbfe;
+      border-radius: var(--radius); padding: 14px 18px;
+      margin-bottom: 20px; font-size: 0.83rem; color: #1e40af;
+      display: flex; gap: 10px; align-items: flex-start;
+    }
+    .ai-notice .notice-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 1px; }
+
+    /* ===== DISCLAIMER ===== */
+    .disclaimer {
+      background: #fafafa; border: 1px solid #e5e7eb;
+      border-radius: 8px; padding: 10px 14px;
+      font-size: 0.75rem; color: #6b7280; margin-top: 14px; line-height: 1.5;
+    }
+
+    /* ===== SETTINGS TARGET ===== */
+    .target-row { display: flex; gap: 10px; align-items: flex-end; margin-bottom: 10px; }
+
+    /* ===== PAGE TITLE ===== */
+    .page-title { font-size: 1.4rem; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+    .page-subtitle { font-size: 0.88rem; color: var(--text-muted); margin-bottom: 24px; }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 600px) {
+      .header-inner { padding: 0 14px; }
+      nav { gap: 2px; }
+      .nav-btn { padding: 7px 10px; font-size: 0.78rem; }
+      .nav-btn span:not(.nav-icon) { display: none; }
+      main { padding: 18px 14px 60px; }
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+      .recipe-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ===== HEADER ===== -->
+<header>
+  <div class="header-inner">
+    <a class="logo-wrap" href="#">
+      <!-- SVG leaf logo -->
+      <svg class="logo-icon" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <circle cx="18" cy="18" r="18" fill="#DCFCE7"/>
+        <path d="M10 26 C10 26 12 14 22 10 C22 10 24 20 14 26" fill="#15803D"/>
+        <path d="M14 26 C14 26 14 20 18 16" stroke="#86efac" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+      <div class="logo-text">
+        <span class="logo-name">NutriSmart AI</span>
+        <span class="logo-slogan">Eat smarter. Waste less. Spend wisely.</span>
+      </div>
+    </a>
+    <nav>
+      <button class="nav-btn active" onclick="showSection('dashboard')" id="nav-dashboard">
+        <span class="nav-icon">📊</span><span>Dashboard</span>
+      </button>
+      <button class="nav-btn" onclick="showSection('diary')" id="nav-diary">
+        <span class="nav-icon">📖</span><span>Food Diary</span>
+      </button>
+      <button class="nav-btn" onclick="showSection('fridge')" id="nav-fridge">
+        <span class="nav-icon">🧊</span><span>My Fridge</span>
+      </button>
+      <button class="nav-btn" onclick="showSection('planner')" id="nav-planner">
+        <span class="nav-icon">🍽️</span><span>Meal Planner</span>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <!-- ======================================================= -->
+  <!-- SECTION 1: DASHBOARD                                    -->
+  <!-- ======================================================= -->
+  <section class="section active" id="section-dashboard">
+    <p class="page-title">Good day! 👋</p>
+    <p class="page-subtitle" id="dash-date">Today's nutrition overview</p>
+
+    <!-- Calorie target setting -->
+    <div class="card">
+      <div class="card-title"><span class="icon">🎯</span> Daily Calorie Target</div>
+      <div class="target-row">
+        <div class="form-group" style="max-width:220px">
+          <label for="target-input">Set your daily target (kcal)</label>
+          <input type="number" id="target-input" min="800" max="5000" placeholder="e.g. 2000" />
+        </div>
+        <button class="btn btn-primary" onclick="saveTarget()">Save Target</button>
+      </div>
+      <p id="target-saved-msg" style="font-size:0.82rem;color:var(--green);margin-top:6px;display:none;">✅ Target saved!</p>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-card green">
+        <div class="stat-label">Daily Target</div>
+        <div class="stat-value" id="d-target">—</div>
+        <div class="stat-unit">kcal</div>
+      </div>
+      <div class="stat-card" id="d-consumed-card">
+        <div class="stat-label">Consumed Today</div>
+        <div class="stat-value" id="d-consumed">0</div>
+        <div class="stat-unit">kcal</div>
+      </div>
+      <div class="stat-card" id="d-remaining-card">
+        <div class="stat-label">Remaining</div>
+        <div class="stat-value" id="d-remaining">—</div>
+        <div class="stat-unit">kcal</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Entries Today</div>
+        <div class="stat-value" id="d-entries">0</div>
+        <div class="stat-unit">food items</div>
+      </div>
+    </div>
+
+    <!-- Progress -->
+    <div class="card">
+      <div class="card-title"><span class="icon">📈</span> Daily Progress</div>
+      <div class="progress-wrap">
+        <div class="progress-bar-track">
+          <div class="progress-bar-fill" id="progress-fill" style="width:0%"></div>
+        </div>
+        <div class="progress-label" id="progress-label">Log food to see your progress</div>
+      </div>
+      <div class="macro-row">
+        <div class="macro-pill">🥩 Protein: <span id="d-protein">0</span> g</div>
+        <div class="macro-pill">🌾 Carbs: <span id="d-carbs">0</span> g</div>
+        <div class="macro-pill">🥑 Fat: <span id="d-fat">0</span> g</div>
+      </div>
+    </div>
+
+    <div class="disclaimer">
+      Nutritional values are estimates based on USDA FoodData Central reference data. This app is for educational and informational purposes only. Consult a qualified nutritionist or healthcare professional for personalised dietary advice.
+    </div>
+  </section>
+
+  <!-- ======================================================= -->
+  <!-- SECTION 2: FOOD DIARY                                   -->
+  <!-- ======================================================= -->
+  <section class="section" id="section-diary">
+    <p class="page-title">📖 Food Diary</p>
+    <p class="page-subtitle">Log what you eat today and track your nutrition.</p>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">➕</span> Add Food Entry</div>
+      <div class="form-row">
+        <div class="form-group" style="flex:2;min-width:200px;">
+          <label for="food-select">Food</label>
+          <select id="food-select" onchange="updateKcalPreview()">
+            <option value="">— Select a food —</option>
+          </select>
+        </div>
+        <div class="form-group" style="max-width:130px;">
+          <label for="food-amount">Amount</label>
+          <input type="number" id="food-amount" min="0.1" max="2000" step="0.1" placeholder="e.g. 150" oninput="updateKcalPreview()" />
+        </div>
+        <div class="form-group" style="max-width:120px;">
+          <label for="food-unit">Unit</label>
+          <select id="food-unit" onchange="updateKcalPreview()">
+            <option value="g">Grams (g)</option>
+            <option value="oz">Ounces (oz)</option>
+            <option value="lb">Pounds (lb)</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" onclick="addDiaryEntry()" style="margin-bottom:1px;">Add Entry</button>
+      </div>
+      <div id="kcal-preview"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">📋</span> Today's Diary</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Food</th>
+              <th>Amount</th>
+              <th>Calories (kcal)</th>
+              <th>Protein (g)</th>
+              <th>Carbs (g)</th>
+              <th>Fat (g)</th>
+              <th>Remove</th>
+            </tr>
+          </thead>
+          <tbody id="diary-tbody">
+            <tr class="empty-row"><td colspan="7">No entries yet. Add a food above to get started.</td></tr>
+          </tbody>
+          <tfoot id="diary-tfoot" style="display:none">
+            <tr style="background:var(--green-light);font-weight:600;">
+              <td colspan="2">Total</td>
+              <td id="total-kcal">0</td>
+              <td id="total-protein">0</td>
+              <td id="total-carbs">0</td>
+              <td id="total-fat">0</td>
+              <td></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+      <div class="disclaimer" style="margin-top:14px;">
+        Nutritional values are estimates based on USDA FoodData Central reference data. Actual values depend on specific brands, preparation methods, and portion accuracy.
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================= -->
+  <!-- SECTION 3: MY FRIDGE                                    -->
+  <!-- ======================================================= -->
+  <section class="section" id="section-fridge">
+    <p class="page-title">🧊 My Fridge</p>
+    <p class="page-subtitle">Tick the ingredients you currently have at home. The Meal Planner will use this to find meals you can cook right now.</p>
+
+    <div class="card">
+      <div class="fridge-header">
+        <span class="card-title" style="margin-bottom:0"><span class="icon">🥦</span> My Ingredients</span>
+        <span class="fridge-badge" id="fridge-count">0 items</span>
+        <div style="margin-left:auto;display:flex;gap:8px;">
+          <button class="btn btn-secondary btn-sm" onclick="fridgeSelectAll()">Select All</button>
+          <button class="btn btn-secondary btn-sm" onclick="fridgeClearAll()">Clear All</button>
+        </div>
+      </div>
+      <div class="fridge-grid" id="fridge-grid"></div>
+    </div>
+  </section>
+
+  <!-- ======================================================= -->
+  <!-- SECTION 4: MEAL PLANNER                                 -->
+  <!-- ======================================================= -->
+  <section class="section" id="section-planner">
+    <p class="page-title">🍽️ Meal Planner</p>
+    <p class="page-subtitle">Get personalized meal recommendations based on your fridge, calorie goals, and dietary preferences.</p>
+
+    <div class="ai-notice">
+      <span class="notice-icon">ℹ️</span>
+      <div>
+        <strong>About "NutriSmart AI" recommendations:</strong> This app uses <strong>rule-based logic</strong>, not generative AI.
+        Genuine AI integration (e.g. IBM watsonx, OpenAI GPT-4) requires a paid API subscription and backend server infrastructure, which is beyond the scope of this student prototype.
+        Meal matching, calorie estimates, and suggestions are powered by pre-programmed rules and reference nutrition data — clearly labelled as such throughout.
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">⚙️</span> Preferences</div>
+      <div class="planner-controls">
+        <div class="form-group">
+          <label for="pref-diet">Dietary Preference</label>
+          <select id="pref-diet">
+            <option value="any">Any</option>
+            <option value="vegetarian">Vegetarian</option>
+            <option value="vegan">Vegan</option>
+            <option value="high-protein">High-Protein</option>
+            <option value="low-carb">Low-Carb</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="pref-kcal">Max Calories per Meal (kcal)</label>
+          <input type="number" id="pref-kcal" value="600" min="100" max="2000" />
+        </div>
+        <div class="form-group">
+          <label for="pref-budget">Weekly Grocery Budget ($)</label>
+          <input type="number" id="pref-budget" value="100" min="5" max="1000" />
+        </div>
+        <div class="form-group" style="justify-content:flex-end;">
+          <label style="visibility:hidden">Find</label>
+          <button class="btn btn-primary" onclick="findMeals()">🔍 Find Meals</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="recipe-results"></div>
+  </section>
+
+</main>
+
+<script>
+// =====================================================================
+// DATA — FOODS (50 items, USDA FoodData Central estimates)
+// Values per 100g: { kcal, protein (g), carbs (g), fat (g) }
+// =====================================================================
+const FOODS = [
+  { name:"Chicken Breast (cooked)",      kcal:165, p:31,  c:0,   f:3.6,  tags:["high-protein","low-carb"] },
+  { name:"Salmon (baked)",               kcal:206, p:20,  c:0,   f:13,   tags:["high-protein","low-carb"] },
+  { name:"Tuna (canned in water)",       kcal:116, p:26,  c:0,   f:1,    tags:["high-protein","low-carb"] },
+  { name:"Beef Mince (lean, cooked)",    kcal:215, p:26,  c:0,   f:12,   tags:["high-protein","low-carb"] },
+  { name:"Egg (whole, boiled)",          kcal:155, p:13,  c:1.1, f:11,   tags:["high-protein","low-carb","vegetarian"] },
+  { name:"Cheddar Cheese",               kcal:402, p:25,  c:1.3, f:33,   tags:["vegetarian"] },
+  { name:"Greek Yogurt (full-fat)",      kcal:97,  p:9,   c:3.6, f:5,    tags:["high-protein","vegetarian"] },
+  { name:"Skimmed Milk",                 kcal:35,  p:3.4, c:4.9, f:0.1,  tags:["vegetarian"] },
+  { name:"Tofu (firm)",                  kcal:76,  p:8,   c:1.9, f:4.8,  tags:["vegan","vegetarian","high-protein"] },
+  { name:"Kidney Beans (cooked)",        kcal:127, p:8.7, c:22.8,f:0.5,  tags:["vegan","vegetarian"] },
+  { name:"Chickpeas (cooked)",           kcal:164, p:8.9, c:27,  f:2.6,  tags:["vegan","vegetarian"] },
+  { name:"Lentils (cooked)",             kcal:116, p:9,   c:20,  f:0.4,  tags:["vegan","vegetarian","high-protein"] },
+  { name:"White Rice (cooked)",          kcal:130, p:2.7, c:28,  f:0.3,  tags:["vegan","vegetarian"] },
+  { name:"Brown Rice (cooked)",          kcal:123, p:2.6, c:26,  f:1,    tags:["vegan","vegetarian"] },
+  { name:"Pasta (cooked)",               kcal:158, p:5.8, c:31,  f:0.9,  tags:["vegetarian"] },
+  { name:"Wholemeal Bread",              kcal:247, p:9,   c:41,  f:3.4,  tags:["vegetarian"] },
+  { name:"White Bread",                  kcal:265, p:9,   c:49,  f:3.2,  tags:["vegetarian"] },
+  { name:"Oats (dry)",                   kcal:389, p:17,  c:66,  f:7,    tags:["vegan","vegetarian"] },
+  { name:"Potato (boiled)",              kcal:87,  p:1.9, c:20,  f:0.1,  tags:["vegan","vegetarian","low-carb"] },
+  { name:"Sweet Potato (baked)",         kcal:103, p:2.3, c:24,  f:0.1,  tags:["vegan","vegetarian"] },
+  { name:"Broccoli (steamed)",           kcal:35,  p:2.4, c:7,   f:0.4,  tags:["vegan","vegetarian","low-carb"] },
+  { name:"Spinach (raw)",                kcal:23,  p:2.9, c:3.6, f:0.4,  tags:["vegan","vegetarian","low-carb"] },
+  { name:"Carrot (raw)",                 kcal:41,  p:0.9, c:9.6, f:0.2,  tags:["vegan","vegetarian","low-carb"] },
+  { name:"Tomato (raw)",                 kcal:18,  p:0.9, c:3.9, f:0.2,  tags:["vegan","vegetarian","low-carb"] },
+  { name:"Cucumber (raw)",               kcal:16,  p:0.7, c:3.6, f:0.1,  tags:["vegan","vegetarian","low-carb"] },
+  { name:"Bell Pepper (raw)",            kcal:31,  p:1,   c:7,   f:0.3,  tags:["vegan","vegetarian","low-carb"] },
+  { name:"Onion (raw)",                  kcal:40,  p:1.1, c:9.3, f:0.1,  tags:["vegan","vegetarian"] },
+  { name:"Garlic (raw)",                 kcal:149, p:6.4, c:33,  f:0.5,  tags:["vegan","vegetarian"] },
+  { name:"Mushrooms (raw)",              kcal:22,  p:3.1, c:3.3, f:0.3,  tags:["vegan","vegetarian","low-carb"] },
+  { name:"Avocado",                      kcal:160, p:2,   c:9,   f:15,   tags:["vegan","vegetarian","low-carb"] },
+  { name:"Banana",                       kcal:89,  p:1.1, c:23,  f:0.3,  tags:["vegan","vegetarian"] },
+  { name:"Apple",                        kcal:52,  p:0.3, c:14,  f:0.2,  tags:["vegan","vegetarian"] },
+  { name:"Orange",                       kcal:47,  p:0.9, c:12,  f:0.1,  tags:["vegan","vegetarian"] },
+  { name:"Blueberries",                  kcal:57,  p:0.7, c:14,  f:0.3,  tags:["vegan","vegetarian"] },
+  { name:"Olive Oil",                    kcal:884, p:0,   c:0,   f:100,  tags:["vegan","vegetarian","low-carb"] },
+  { name:"Butter",                       kcal:717, p:0.9, c:0.1, f:81,   tags:["vegetarian"] },
+  { name:"Almonds",                      kcal:579, p:21,  c:22,  f:50,   tags:["vegan","vegetarian"] },
+  { name:"Peanut Butter",                kcal:588, p:25,  c:20,  f:50,   tags:["vegan","vegetarian","high-protein"] },
+  { name:"Canned Tomatoes",              kcal:24,  p:1.1, c:5,   f:0.2,  tags:["vegan","vegetarian","low-carb"] },
+  { name:"Coconut Milk (canned)",        kcal:197, p:2,   c:6,   f:21,   tags:["vegan","vegetarian"] },
+  { name:"Soy Sauce",                    kcal:53,  p:5.6, c:7,   f:0.6,  tags:["vegan"] },
+  { name:"Corn (canned)",                kcal:86,  p:3.3, c:19,  f:1.4,  tags:["vegan","vegetarian"] },
+  { name:"Feta Cheese",                  kcal:264, p:14,  c:4,   f:21,   tags:["vegetarian"] },
+  { name:"Mozzarella",                   kcal:280, p:28,  c:3.1, f:17,   tags:["vegetarian"] },
+  { name:"Cream (double)",               kcal:340, p:2.1, c:2.7, f:36,   tags:["vegetarian"] },
+  { name:"Flour (plain)",                kcal:364, p:10,  c:76,  f:1,    tags:["vegetarian"] },
+  { name:"Sugar",                        kcal:387, p:0,   c:100, f:0,    tags:["vegan","vegetarian"] },
+  { name:"Honey",                        kcal:304, p:0.3, c:82,  f:0,    tags:["vegetarian"] },
+  { name:"Spaghetti (cooked)",           kcal:158, p:5.8, c:31,  f:0.9,  tags:["vegetarian"] },
+  { name:"Couscous (cooked)",            kcal:112, p:3.8, c:23,  f:0.2,  tags:["vegan","vegetarian"] },
+];
+
+// =====================================================================
+// DATA — RECIPES (20 recipes)
+// ingredients: array of food names (must match FOODS names)
+// ingredientAmounts: descriptive strings for display
+// =====================================================================
+const RECIPES = [
+  {
+    name: "Grilled Chicken & Broccoli",
+    tags: ["high-protein","low-carb"],
+    kcalPerServing: 350,
+    prepTime: "10 min",
+    cookTime: "20 min",
+    dietTags: ["high-protein","low-carb"],
+    ingredients: ["Chicken Breast (cooked)","Broccoli (steamed)","Olive Oil","Garlic (raw)","Lemon (squeeze)"],
+    ingredientAmounts: ["7 oz chicken breast","7 oz broccoli","1 tbsp olive oil","2 cloves garlic","Squeeze of lemon"],
+    steps: [
+      "Season chicken with garlic, salt, and pepper.",
+      "Heat olive oil in a pan over medium-high heat.",
+      "Grill chicken 6–7 minutes each side until cooked through.",
+      "Steam broccoli for 5 minutes until tender-crisp.",
+      "Serve chicken over broccoli with a squeeze of lemon."
+    ],
+    estimatedCost: 4.50,
+    costNote: "Estimated additional grocery cost — actual prices vary by store."
+  },
+  {
+    name: "Spaghetti Bolognese",
+    tags: ["high-protein"],
+    kcalPerServing: 520,
+    prepTime: "10 min",
+    cookTime: "30 min",
+    dietTags: ["high-protein"],
+    ingredients: ["Spaghetti (cooked)","Beef Mince (lean, cooked)","Canned Tomatoes","Onion (raw)","Garlic (raw)"],
+    ingredientAmounts: ["7 oz spaghetti (dry)","9 oz lean ground beef","14 oz canned tomatoes","1 onion","3 cloves garlic"],
+    steps: [
+      "Cook spaghetti according to package instructions.",
+      "Fry onion and garlic in olive oil for 3 minutes.",
+      "Add ground beef and cook until browned.",
+      "Add canned tomatoes, season, and simmer 20 minutes.",
+      "Serve sauce over spaghetti."
+    ],
+    estimatedCost: 6.00,
+    costNote: "Estimated additional grocery cost — actual prices vary by store."
+  },
+  {
+    name: "Vegetable Stir-Fry with Tofu",
+    tags: ["vegan","vegetarian","high-protein","low-carb"],
+    kcalPerServing: 290,
+    prepTime: "10 min",
+    cookTime: "15 min",
+    dietTags: ["vegan","vegetarian"],
+    ingredients: ["Tofu (firm)","Bell Pepper (raw)","Broccoli (steamed)","Soy Sauce","Garlic (raw)","Mushrooms (raw)"],
+    ingredientAmounts: ["7 oz firm tofu","1 bell pepper","5 oz broccoli","2 tbsp soy sauce","2 cloves garlic","3.5 oz mushrooms"],
+    steps: [
+      "Press tofu dry and cube it.",
+      "Fry tofu in oil until golden on all sides; set aside.",
+      "Stir-fry garlic, pepper, broccoli, and mushrooms 5 minutes.",
+      "Add tofu back and pour over soy sauce.",
+      "Serve immediately with or without rice."
+    ],
+    estimatedCost: 3.75,
+    costNote: "Estimated additional grocery cost — actual prices vary by store."
+  },
+  {
+    name: "Greek Salad with Feta",
+    tags: ["vegetarian","low-carb"],
+    kcalPerServing: 230,
+    prepTime: "10 min",
+    cookTime: "0 min",
+    dietTags: ["vegetarian","low-carb"],
+    ingredients: ["Tomato (raw)","Cucumber (raw)","Bell Pepper (raw)","Feta Cheese","Olive Oil","Onion (raw)"],
+    ingredientAmounts: ["3 tomatoes","1 cucumber","1 bell pepper","3.5 oz feta","2 tbsp olive oil","½ red onion"],
+    steps: [
+      "Chop tomatoes, cucumber, bell pepper, and onion into chunks.",
+      "Place in a large bowl.",
+      "Crumble feta on top.",
+      "Drizzle olive oil and season with salt, pepper, and oregano.",
+      "Toss gently and serve."
+    ],
+    estimatedCost: 4.25,
+    costNote: "Estimated additional grocery cost — actual prices vary by store."
+  },
+  {
+    name: "Salmon with Sweet Potato",
+    tags: ["high-protein","low-carb"],
+    kcalPerServing: 460,
+    prepTime: "10 min",
+    cookTime: "25 min",
+    dietTags: ["high-protein","low-carb"],
+    ingredients: ["Salmon (baked)","Sweet Potato (baked)","Spinach (raw)","Olive Oil","Garlic (raw)"],
+    ingredientAmounts: ["6 oz salmon fillet","1 medium sweet potato","2 oz spinach","1 tbsp olive oil","2 cloves garlic"],
+    steps: [
+      "Preheat oven to 400°F.",
+      "Dice sweet potato and roast with olive oil for 20 minutes.",
+      "Season salmon with garlic, salt, and pepper.",
+      "Pan-fry salmon 4 minutes each side.",
+      "Wilt spinach in the same pan for 1 minute.",
+      "Serve salmon over spinach with sweet potato on the side."
+    ],
+    estimatedCost: 7.50,
+    costNote: "Estimated additional grocery cost — actual prices vary by store."
+  },
+  {
+    name: "Lentil & Vegetable Soup",
+    tags: ["vegan","vegetarian","high-protein"],
+    kcalPerServing: 280,
+    prepTime: "10 min",
+    cookTime: "30 min",
+    dietTags: ["vegan","vegetarian"],
+    ingredients: ["Lentils (cooked)","Carrot (raw)","Onion (raw)","Canned Tomatoes","Garlic (raw)","Spinach (raw)"],
+    ingredientAmounts: ["1 cup dried lentils","2 carrots","1 onion","14 oz canned tomatoes","3 cloves garlic","2 oz spinach"],
+    steps: [
+      "Sauté onion and garlic in oil for 3 minutes.",
+      "Add carrots and cook 2 minutes.",
+      "Add lentils, canned tomatoes, and 3 cups water.",
+      "Simmer 25 minutes until lentils are soft.",
+      "Stir in spinach and season to taste."
+    ],
+    estimatedCost: 2.50,
+    costNote: "Estimated additional grocery cost — actual prices vary by store."
+  },
+  {
+    name: "Avocado Toast with Egg",
+    tags: ["vegetarian","high-protein"],
+    kcalPerServing: 370,
+    prepTime: "5 min",
+    cookTime: "5 min",
+    dietTags: ["vegetarian"],
+    ingredients: ["Avocado","Egg (whole, boiled)","Wholemeal Bread","Tomato (raw)"],
+    ingredientAmounts: ["1 avocado","2 eggs","2 slices whole wheat bread","1 tomato"],
+    steps: [
+      "Toast bread slices until golden.",
+      "Mash avocado with salt, pepper, and a pinch of red pepper flakes.",
+      "Poach or fry eggs to your liking.",
+      "Spread avocado on toast, top with egg and sliced tomato."
+    ],
+    estimatedCost: 3.50,
+    costNote: "Estimated additional grocery cost — actual prices vary by store."
+  },
+  {
+    name: "Chicken Tikka Masala",
+    tags: ["high-protein"],
+    kcalPerServing: 490,
+    prepTime: "15 min",
+    cookTime: "30 min",
+    dietTags: ["high-protein"],
+    ingredients: ["Chicken Breast (cooked)","Coconut Milk (canned)","Canned Tomatoes","Onion (raw)","Garlic (raw)"],
+    ingredientAmounts: ["14 oz chicken breast","7 fl oz coconut milk","14 oz canned tomatoes","1 onion","3 cloves garlic"],
+    steps: [
+      "Cube chicken and marinate in yogurt and spices (cumin, coriander, paprika) for 10 min.",
+      "Fry onion and garlic 3 minutes.",
+      "Add canned tomatoes and simmer 10 minutes.",
+      "Add chicken and coconut milk; simmer 20 minutes.",
+      "Serve with rice."
+    ],
+    estimatedCost: 7.00,
+    costNote: "Estimated additional grocery cost — actual prices vary by store."
+  },
+  {
+    name: "Overnight Oats with Banana",
+    tags: ["vegetarian","vegan"],
+    kcalPerServing: 340,
+    prepTime: "5 min",
+    cookTime: "0 min (refrigerate overnight)",
+    dietTags: ["vegetarian","vegan"],
+    ingredients: ["Oats (dry)","Skimmed Milk","Banana","Honey","Blueberries"],
+    ingredientAmounts: ["¾ cup oats","¾ cup milk (or plant milk)","1 banana","1 tsp honey","Handful of blueberries"],
+    steps: [
+      "Combine oats and milk in a jar or bowl.",
+      "Stir in honey.",
+      "Cover and refrigerate overnight.",
+      "In the morning, top with sliced banana and blueberries."
+    ],
+    estimatedCost: 2.00,
+    costNote: "Estimated additional grocery cost — actual prices vary by store."
+  },
+  {
+    name: "Tuna Pasta Salad",
+    tags: ["high-protein"],
+    kcalPerServing: 420,
+    prepTime: "10 min",
+    cookTime: "10 min",
+    dietTags: ["high-protein"],
+    ingredients: ["Pasta (cooked)","Tuna (canned in water)","Corn (canned)","Cucumber (raw)","Tomato (raw)"],
+    ingredientAmounts: ["7 oz pasta (dry)","1 can tuna","3.5 oz sweet corn","½ cucumber","2 tomatoes"],
+    steps: [
+      "Cook pasta and rinse under cold water.",
+      "Drain tuna and mix with pasta.",
+      "Add corn, diced cucumber, and tomato.",
+      "Dress with olive oil, lemon juice, salt, and pepper.",
+      "Serve chilled."
+    ],
+    estimatedCost: 3.50,
+    costNote: "Estimated additional grocery cost — actual prices vary by store."
+  },
+  {
+    name: "Chickpea Curry",
+    tags: ["vegan","vegetarian","high-protein"],
+    kcalPerServing: 360,
+    prepTime: "10 min",
+    cookTime: "25 min",
+    dietTags: ["vegan","vegetarian"],
+    ingredients: ["Chickpeas (cooked)","Canned Tomatoes","Coconut Milk (canned)","Onion (raw)","Garlic (raw)","Spinach (raw)"],
+    ingredientAmounts: ["15 oz canned chickpeas","14 oz canned tomatoes","7 fl oz coconut milk","1 onion","3 cloves garlic","2 oz spinach"],
+    steps: [
+      "Sauté onion and garlic until softened.",
+      "Add spices (cumin, turmeric, garam masala) and stir 1 minute.",
+      "Add chickpeas and canned tomatoes; simmer 15 minutes.",
+      "Stir in coconut milk and spinach.",
+      "Simmer 5 more minutes and serve with rice or bread."
+    ],
+    estimatedCost: 3.00,
+    costNote: "Estimated additional grocery cost — actual prices vary by store."
+  },
+  {
+    name: "Scrambled Eggs with Spinach",
+    tags: ["vegetarian","high-protein","low-carb"],
+    kcalPerServing: 250,
+    prepTime: "5 min",
+    cookTime: "7 min",
+    dietTags: ["vegetarian","low-carb","high-protein"],
+    ingredients: ["Egg (whole, boiled)","Spinach (raw)","Butter","Feta Cheese"],
+    ingredientAmounts: ["3 eggs","2 oz spinach","2 tsp butter","1 oz feta"],
+    steps: [
+      "Melt butter in a non-stick pan over low heat.",
+      "Whisk eggs and pour into pan.",
+      "Stir gently until just set.",
+      "Add spinach and fold in until wilted.",
+      "Crumble feta on top and serve."
+    ],
+    estimatedCost: 2.50,
+    costNote: "Estimated additional grocery cost — actual prices vary by store."
+  },
+  {
+    name: "Beef & Vegetable Stew",
+    tags: ["high-protein","low-carb"],
+    kcalPerServing: 430,
+    prepTime: "15 min",
+    cookTime: "45 min",
+    dietTags: ["high-protein","low-carb"],
+    ingredients: ["Beef Mince (lean, cooked)","Carrot (raw)","Potato (boiled)","Onion (raw)","Canned Tomatoes","Garlic (raw)"],
+    ingredientAmounts: ["10 oz ground beef","2 carrots","2 potatoes","1 onion","14 oz canned tomatoes","2 cloves garlic"],
+    steps: [
+      "Brown ground beef in a large pot; set aside.",
+      "Fry onion and garlic until softened.",
+      "Add carrots and potatoes, stir 2 minutes.",
+      "Return beef, add tomatoes and 1½ cups water.",
+      "Simmer 40 minutes until vegetables are tender."
+    ],
+    estimatedCost: 7.00,
+    costNote: "Estimated additional grocery cost — actual prices vary by store."
+  },
+  {
+    name: "Couscous & Roasted Vegetables",
+    tags: ["vegan","vegetarian"],
+    kcalPerServing: 310,
+    prepTime: "10 min",
+    cookTime: "25 min",
+    dietTags: ["vegan","vegetarian"],
+    ingredients: ["Couscous (cooked)","Bell Pepper (raw)","Zucchini","Tomato (raw)","Olive Oil","Onion (raw)"],
+    ingredientAmounts: ["1 cup couscous (dry)","2 bell peppers","1 zucchini","2 tomatoes","2 tbsp olive oil","1 onion"],
+    steps: [
+      "Preheat oven to 400°F.",
+      "Chop all vegetables, toss in olive oil, season, and roast 20–25 minutes.",
+      "Pour boiling water over couscous (1:1 ratio), cover 5 minutes, then fluff with a fork.",
+      "Mix roasted vegetables into couscous.",
+      "Garnish with fresh herbs or lemon juice."
+    ],
+    estimatedCost: 3.75,
+    costNote: "Estimated additional grocery cost — actual prices vary by store."
+  },
+  {
+    name: "Peanut Butter Banana Smoothie",
+    tags: ["vegetarian","high-protein"],
+    kcalPerServing: 390,
+    prepTime: "5 min",
+    cookTime: "0 min",
+    dietTags: ["vegetarian"],
+    ingredients: ["Banana","Peanut Butter","Skimmed Milk","Oats (dry)","Honey"],
+    ingredientAmounts: ["2 bananas","2 tbsp peanut butter","1 cup milk","¼ cup oats","1 tsp honey"],
+    steps: [
+      "Add all ingredients to a blender.",
+      "Blend until smooth.",
+      "Adjust thickness with more milk if needed.",
+      "Pour into a glass and serve immediately."
+    ],
+    estimatedCost: 2.25,
+    costNote: "Estimated additional grocery cost — actual prices vary by store."
+  },
+  {
+    name: "Kidney Bean Tacos",
+    tags: ["vegan","vegetarian"],
+    kcalPerServing: 400,
+    prepTime: "10 min",
+    cookTime: "15 min",
+    dietTags: ["vegan","vegetarian"],
+    ingredients: ["Kidney Beans (cooked)","Corn (canned)","Bell Pepper (raw)","Tomato (raw)","Onion (raw)","Avocado"],
+    ingredientAmounts: ["15 oz canned kidney beans","3.5 oz sweet corn","1 bell pepper","2 tomatoes","1 onion","1 avocado"],
+    steps: [
+      "Sauté onion and pepper until softened.",
+      "Add kidney beans and corn; season with cumin and paprika.",
+      "Cook 5 minutes until heated through.",
+      "Warm taco shells in oven.",
+      "Fill with bean mixture, diced tomato, and sliced avocado."
+    ],
+    estimatedCost: 4.00,
+    costNote: "Estimated additional grocery cost — actual prices vary by store."
+  },
+  {
+    name: "Mushroom & Cheese Omelette",
+    tags: ["vegetarian","high-protein","low-carb"],
+    kcalPerServing: 290,
+    prepTime: "5 min",
+    cookTime: "8 min",
+    dietTags: ["vegetarian","low-carb","high-protein"],
+    ingredients: ["Egg (whole, boiled)","Mushrooms (raw)","Cheddar Cheese","Butter","Spinach (raw)"],
+    ingredientAmounts: ["3 eggs","3.5 oz mushrooms","1 oz cheddar","2 tsp butter","1 oz spinach"],
+    steps: [
+      "Sauté mushrooms in butter until golden; set aside.",
+      "Whisk eggs with salt and pepper.",
+      "Pour eggs into pan over medium heat.",
+      "When edges set, add mushrooms, spinach, and cheddar to one half.",
+      "Fold omelet over filling and serve."
+    ],
+    estimatedCost: 2.75,
+    costNote: "Estimated additional grocery cost — actual prices vary by store."
+  },
+  {
+    name: "Brown Rice & Salmon Bowl",
+    tags: ["high-protein","low-carb"],
+    kcalPerServing: 500,
+    prepTime: "10 min",
+    cookTime: "30 min",
+    dietTags: ["high-protein"],
+    ingredients: ["Brown Rice (cooked)","Salmon (baked)","Avocado","Cucumber (raw)","Soy Sauce"],
+    ingredientAmounts: ["¾ cup brown rice (dry)","6 oz salmon","1 avocado","½ cucumber","2 tbsp soy sauce"],
+    steps: [
+      "Cook brown rice according to package instructions.",
+      "Season salmon and pan-fry 4 minutes each side.",
+      "Slice avocado and cucumber.",
+      "Assemble bowl: rice base, salmon, avocado, cucumber.",
+      "Drizzle soy sauce and serve."
+    ],
+    estimatedCost: 8.00,
+    costNote: "Estimated additional grocery cost — actual prices vary by store."
+  },
+  {
+    name: "Tomato & Mozzarella Salad",
+    tags: ["vegetarian","low-carb"],
+    kcalPerServing: 270,
+    prepTime: "8 min",
+    cookTime: "0 min",
+    dietTags: ["vegetarian","low-carb"],
+    ingredients: ["Tomato (raw)","Mozzarella","Avocado","Olive Oil","Spinach (raw)"],
+    ingredientAmounts: ["4 tomatoes","4.5 oz mozzarella","1 avocado","2 tbsp olive oil","1.5 oz spinach"],
+    steps: [
+      "Slice tomatoes and mozzarella into rounds.",
+      "Arrange on a plate with spinach leaves.",
+      "Add sliced avocado.",
+      "Drizzle olive oil and season with salt, pepper, and basil.",
+      "Serve immediately."
+    ],
+    estimatedCost: 5.00,
+    costNote: "Estimated additional grocery cost — actual prices vary by store."
+  },
+  {
+    name: "Sweet Potato & Lentil Dahl",
+    tags: ["vegan","vegetarian","high-protein"],
+    kcalPerServing: 380,
+    prepTime: "10 min",
+    cookTime: "30 min",
+    dietTags: ["vegan","vegetarian"],
+    ingredients: ["Lentils (cooked)","Sweet Potato (baked)","Coconut Milk (canned)","Canned Tomatoes","Onion (raw)","Garlic (raw)","Spinach (raw)"],
+    ingredientAmounts: ["1 cup dried lentils","1 large sweet potato","7 fl oz coconut milk","14 oz canned tomatoes","1 onion","3 cloves garlic","2 oz spinach"],
+    steps: [
+      "Peel and cube sweet potato.",
+      "Fry onion and garlic until soft.",
+      "Add spices (cumin, coriander, turmeric) and cook 1 minute.",
+      "Add lentils, sweet potato, tomatoes, and 2 cups water.",
+      "Simmer 25 minutes; stir in coconut milk and spinach.",
+      "Serve with rice or naan bread."
+    ],
+    estimatedCost: 3.25,
+    costNote: "Estimated additional grocery cost — actual prices vary by store."
+  },
+];
+
+// =====================================================================
+// STATE
+// =====================================================================
+const todayKey = () => new Date().toISOString().slice(0,10);
+
+function getState() {
+  return {
+    target:    parseInt(localStorage.getItem('ns_target') || '2000'),
+    diary:     JSON.parse(localStorage.getItem('ns_diary_' + todayKey()) || '[]'),
+    fridge:    JSON.parse(localStorage.getItem('ns_fridge') || '[]'),
+  };
+}
+
+function saveDiary(entries) {
+  localStorage.setItem('ns_diary_' + todayKey(), JSON.stringify(entries));
+}
+
+function saveFridge(items) {
+  localStorage.setItem('ns_fridge', JSON.stringify(items));
+}
+
+function saveTargetLS(val) {
+  localStorage.setItem('ns_target', String(val));
+}
+
+// =====================================================================
+// NAVIGATION
+// =====================================================================
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('section-' + id).classList.add('active');
+  document.getElementById('nav-' + id).classList.add('active');
+  if (id === 'dashboard') refreshDashboard();
+}
+
+// =====================================================================
+// DASHBOARD
+// =====================================================================
+function refreshDashboard() {
+  const { target, diary } = getState();
+
+  // Date — US format (e.g. Tuesday, December 1, 2026)
+  const opts = { weekday:'long', year:'numeric', month:'long', day:'numeric' };
+  document.getElementById('dash-date').textContent =
+    new Date().toLocaleDateString('en-US', opts);
+
+  // Target input
+  document.getElementById('target-input').value = target;
+
+  // Totals
+  let kcal=0, prot=0, carbs=0, fat=0;
+  diary.forEach(e => {
+    kcal  += e.kcal;
+    prot  += e.protein;
+    carbs += e.carbs;
+    fat   += e.fat;
+  });
+
+  document.getElementById('d-target').textContent   = target;
+  document.getElementById('d-consumed').textContent  = Math.round(kcal);
+  const remaining = target - Math.round(kcal);
+  document.getElementById('d-remaining').textContent = remaining >= 0 ? remaining : '−' + Math.abs(remaining);
+  document.getElementById('d-entries').textContent   = diary.length;
+
+  // Colour coding
+  const rem = document.getElementById('d-remaining-card');
+  rem.className = 'stat-card ' + (remaining >= 200 ? 'green' : remaining >= 0 ? 'amber' : 'red');
+
+  // Progress
+  const pct = Math.min(100, Math.round((kcal / target) * 100));
+  const fill = document.getElementById('progress-fill');
+  fill.style.width = pct + '%';
+  fill.style.background = pct < 75 ? 'var(--green)' : pct < 100 ? 'var(--amber)' : 'var(--red)';
+  document.getElementById('progress-label').textContent =
+    pct + '% of daily target consumed (' + Math.round(kcal) + ' / ' + target + ' kcal)';
+
+  // Macros
+  document.getElementById('d-protein').textContent = prot.toFixed(1);
+  document.getElementById('d-carbs').textContent   = carbs.toFixed(1);
+  document.getElementById('d-fat').textContent     = fat.toFixed(1);
+}
+
+function saveTarget() {
+  const val = parseInt(document.getElementById('target-input').value);
+  if (!val || val < 800 || val > 5000) {
+    alert('Please enter a target between 800 and 5000 kcal.');
+    return;
+  }
+  saveTargetLS(val);
+  const msg = document.getElementById('target-saved-msg');
+  msg.style.display = 'block';
+  setTimeout(() => msg.style.display='none', 2500);
+  refreshDashboard();
+}
+
+// =====================================================================
+// FOOD DIARY
+// =====================================================================
+function populateFoodSelect() {
+  const sel = document.getElementById('food-select');
+  FOODS.forEach((f, i) => {
+    const opt = document.createElement('option');
+    opt.value = i;
+    opt.textContent = f.name + ' (' + f.kcal + ' kcal/100g)';
+    sel.appendChild(opt);
+  });
+}
+
+// Convert any unit to grams for calorie calculation
+function toGrams(amount, unit) {
+  if (unit === 'oz') return amount * 28.3495;
+  if (unit === 'lb') return amount * 453.592;
+  return amount; // already grams
+}
+
+// Format display amount with unit label
+function formatAmount(amount, unit) {
+  if (unit === 'oz') return amount.toFixed(2) + ' oz';
+  if (unit === 'lb') return amount.toFixed(3) + ' lb';
+  return amount + ' g';
+}
+
+function updateKcalPreview() {
+  const idx    = document.getElementById('food-select').value;
+  const amount = parseFloat(document.getElementById('food-amount').value);
+  const unit   = document.getElementById('food-unit').value;
+  const preview = document.getElementById('kcal-preview');
+  if (idx === '' || !amount || amount <= 0) { preview.style.display='none'; return; }
+  const f    = FOODS[idx];
+  const grams = toGrams(amount, unit);
+  const mult  = grams / 100;
+  preview.style.display = 'block';
+  preview.textContent =
+    '📊 ' + formatAmount(amount, unit) + ' of ' + f.name + ' = ' +
+    Math.round(f.kcal * mult) + ' kcal  |  ' +
+    'Protein: ' + (f.p * mult).toFixed(1) + 'g  ' +
+    'Carbs: '   + (f.c * mult).toFixed(1) + 'g  ' +
+    'Fat: '     + (f.f * mult).toFixed(1) + 'g';
+}
+
+function addDiaryEntry() {
+  const idx    = document.getElementById('food-select').value;
+  const amount = parseFloat(document.getElementById('food-amount').value);
+  const unit   = document.getElementById('food-unit').value;
+  if (idx === '') { alert('Please select a food.'); return; }
+  if (!amount || amount <= 0) { alert('Please enter a valid amount.'); return; }
+
+  const f     = FOODS[idx];
+  const grams = toGrams(amount, unit);
+  const mult  = grams / 100;
+  const entry = {
+    id:          Date.now(),
+    name:        f.name,
+    grams:       parseFloat(grams.toFixed(1)),
+    displayAmt:  formatAmount(amount, unit),
+    kcal:        parseFloat((f.kcal * mult).toFixed(1)),
+    protein:     parseFloat((f.p    * mult).toFixed(1)),
+    carbs:       parseFloat((f.c    * mult).toFixed(1)),
+    fat:         parseFloat((f.f    * mult).toFixed(1)),
+  };
+
+  const { diary } = getState();
+  diary.push(entry);
+  saveDiary(diary);
+  renderDiary();
+
+  // Reset inputs
+  document.getElementById('food-select').value = '';
+  document.getElementById('food-amount').value = '';
+  document.getElementById('kcal-preview').style.display = 'none';
+}
+
+function deleteDiaryEntry(id) {
+  const { diary } = getState();
+  saveDiary(diary.filter(e => e.id !== id));
+  renderDiary();
+}
+
+function renderDiary() {
+  const { diary } = getState();
+  const tbody = document.getElementById('diary-tbody');
+  const tfoot = document.getElementById('diary-tfoot');
+
+  if (diary.length === 0) {
+    tbody.innerHTML = '<tr class="empty-row"><td colspan="7">No entries yet. Add a food above to get started.</td></tr>';
+    tfoot.style.display = 'none';
+    return;
+  }
+
+  let totKcal=0, totP=0, totC=0, totF=0;
+  tbody.innerHTML = diary.map(e => {
+    totKcal += e.kcal; totP += e.protein; totC += e.carbs; totF += e.fat;
+    // Support old entries saved with just grams (no displayAmt)
+    const displayAmt = e.displayAmt || (e.grams + ' g');
+    return `<tr>
+      <td><strong>${esc(e.name)}</strong></td>
+      <td>${esc(displayAmt)}</td>
+      <td><strong>${e.kcal}</strong></td>
+      <td>${e.protein}</td>
+      <td>${e.carbs}</td>
+      <td>${e.fat}</td>
+      <td><button class="btn btn-danger btn-sm" onclick="deleteDiaryEntry(${e.id})">🗑️</button></td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('total-kcal').textContent    = totKcal.toFixed(1);
+  document.getElementById('total-protein').textContent  = totP.toFixed(1);
+  document.getElementById('total-carbs').textContent    = totC.toFixed(1);
+  document.getElementById('total-fat').textContent      = totF.toFixed(1);
+  tfoot.style.display = '';
+}
+
+// =====================================================================
+// MY FRIDGE
+// =====================================================================
+function renderFridge() {
+  const { fridge } = getState();
+  const grid = document.getElementById('fridge-grid');
+  grid.innerHTML = '';
+
+  FOODS.forEach(f => {
+    const checked = fridge.includes(f.name);
+    const item = document.createElement('label');
+    item.className = 'fridge-item' + (checked ? ' checked' : '');
+    item.innerHTML = `
+      <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleFridgeItem('${esc(f.name)}', this.checked)" />
+      <span class="fridge-item-name">${esc(f.name)}</span>`;
+    grid.appendChild(item);
+  });
+
+  updateFridgeBadge();
+}
+
+function toggleFridgeItem(name, checked) {
+  let { fridge } = getState();
+  if (checked) { if (!fridge.includes(name)) fridge.push(name); }
+  else { fridge = fridge.filter(x => x !== name); }
+  saveFridge(fridge);
+  // Update visual
+  document.querySelectorAll('.fridge-item').forEach(el => {
+    const cb = el.querySelector('input[type=checkbox]');
+    el.classList.toggle('checked', cb.checked);
+  });
+  updateFridgeBadge();
+}
+
+function updateFridgeBadge() {
+  const { fridge } = getState();
+  document.getElementById('fridge-count').textContent = fridge.length + ' item' + (fridge.length !== 1 ? 's' : '');
+}
+
+function fridgeSelectAll() {
+  const all = FOODS.map(f => f.name);
+  saveFridge(all);
+  renderFridge();
+}
+
+function fridgeClearAll() {
+  saveFridge([]);
+  renderFridge();
+}
+
+// =====================================================================
+// MEAL PLANNER — Rule-based matching algorithm
+// =====================================================================
+function findMeals() {
+  const diet   = document.getElementById('pref-diet').value;
+  const maxKcal= parseInt(document.getElementById('pref-kcal').value) || 600;
+  const budget = parseFloat(document.getElementById('pref-budget').value) || 50;
+  const { fridge } = getState();
+
+  // Filter and score recipes
+  let results = RECIPES
+    .filter(r => {
+      // Diet filter
+      if (diet !== 'any' && !r.dietTags.includes(diet)) return false;
+      // Calorie filter
+      if (r.kcalPerServing > maxKcal) return false;
+      return true;
+    })
+    .map(r => {
+      // Count how many ingredients user already has
+      const ingsInFridge = r.ingredients.filter(ing => fridge.includes(ing)).length;
+      const matchScore = r.ingredients.length > 0 ? ingsInFridge / r.ingredients.length : 0;
+      // Additional cost: full base cost minus savings from fridge items
+      // Each ingredient saves proportionally; minimum $0
+      const ingredientSaving = matchScore * r.estimatedCost;
+      const additionalCost = Math.max(0, r.estimatedCost - ingredientSaving);
+      return { ...r, ingsInFridge, matchScore, additionalCost };
+    })
+    // Filter by affordable additional cost (per-meal budget = weekly / 14 meals)
+    .filter(r => r.additionalCost <= budget / 14)
+    // Sort: best fridge match first
+    .sort((a,b) => b.matchScore - a.matchScore);
+
+  const container = document.getElementById('recipe-results');
+
+  if (results.length === 0) {
+    container.innerHTML = `
+      <div class="recipe-grid">
+        <div class="no-results">
+          <p style="font-size:2rem;margin-bottom:10px">🥗</p>
+          <p>No matching meals found for your current settings.</p>
+          <p style="margin-top:6px;font-size:0.82rem">Try increasing your calorie limit, changing your dietary preference, or adding more ingredients to <strong>My Fridge</strong>.</p>
+        </div>
+      </div>`;
+    return;
+  }
+
+  container.innerHTML = `
+    <div style="margin-bottom:14px;font-size:0.88rem;color:var(--text-muted);">
+      <strong style="color:var(--text)">${results.length} meal${results.length!==1?'s':''}</strong> found matching your preferences. 
+      Sorted by how many ingredients you already have. 
+      <em>Recommendations are rule-based, not AI-generated.</em>
+    </div>
+    <div class="recipe-grid">
+      ${results.map(r => renderRecipeCard(r, fridge)).join('')}
+    </div>`;
+}
+
+function renderRecipeCard(r, fridge) {
+  const pct = Math.round(r.matchScore * 100);
+  const tagHtml = r.tags.map(t =>
+    `<span class="recipe-tag">${tagLabel(t)}</span>`).join('');
+
+  const ingsHtml = r.ingredients.map((ing, i) => {
+    const have = fridge.includes(ing);
+    return `<li>
+      <span class="${have ? 'ing-have' : 'ing-need'}">${have ? '✅' : '🛒'}</span>
+      ${esc(r.ingredientAmounts[i] || ing)}
+    </li>`;
+  }).join('');
+
+  const stepsHtml = r.steps.map(s => `<li>${esc(s)}</li>`).join('');
+
+  const barColour = pct >= 70 ? 'var(--green)' : pct >= 40 ? 'var(--amber)' : '#ef4444';
+
+  return `
+  <div class="recipe-card">
+    <div class="recipe-header">
+      <div class="recipe-name">${esc(r.name)}</div>
+      <div class="recipe-tags">${tagHtml}</div>
+    </div>
+    <div class="recipe-body">
+      <div class="recipe-meta">
+        <div class="recipe-meta-item">🔥 <strong>${r.kcalPerServing}</strong> kcal/serving</div>
+        <div class="recipe-meta-item">⏱️ Prep: <strong>${r.prepTime}</strong></div>
+        <div class="recipe-meta-item">🍳 Cook: <strong>${r.cookTime}</strong></div>
+      </div>
+
+      <div class="match-bar-wrap">
+        <div class="match-label">Fridge match: ${r.ingsInFridge} / ${r.ingredients.length} ingredients (${pct}%)</div>
+        <div class="progress-bar-track" style="height:8px;">
+          <div class="progress-bar-fill" style="width:${pct}%;background:${barColour}"></div>
+        </div>
+      </div>
+
+      <div class="recipe-section-title">Ingredients</div>
+      <ul class="ingredient-list">${ingsHtml}</ul>
+
+      <div class="recipe-section-title">Instructions</div>
+      <ol class="steps-list">${stepsHtml}</ol>
+
+      <div class="cost-estimate">
+        💵 Estimated additional cost: <strong>$${r.additionalCost.toFixed(2)}</strong>
+        <br/><span style="font-size:0.75rem">${r.costNote}</span>
+      </div>
+    </div>
+  </div>`;
+}
+
+function tagLabel(t) {
+  const map = {
+    'high-protein':'High-Protein','low-carb':'Low-Carb',
+    'vegan':'Vegan','vegetarian':'Vegetarian','any':'Any'
+  };
+  return map[t] || t;
+}
+
+// =====================================================================
+// UTILITIES
+// =====================================================================
+function esc(str) {
+  return String(str)
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;');
+}
+
+// =====================================================================
+// INIT
+// =====================================================================
+(function init() {
+  populateFoodSelect();
+  renderDiary();
+  renderFridge();
+  refreshDashboard();
+
+  // Show today's date — US format
+  const opts = { weekday:'long', year:'numeric', month:'long', day:'numeric' };
+  document.getElementById('dash-date').textContent =
+    new Date().toLocaleDateString('en-US', opts);
+})();
+</script>
+</body>
+</html>
